@@ -20,7 +20,7 @@ export function ProjectDetails({ project, details }: { project: Project; details
         </div>
         {project.image && <figure className="project-preview">
           {projectUrl ? <a href={projectUrl} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${project.title} website (opens in a new tab)`}>{preview}</a> : preview}
-          {projectUrl && <figcaption><a href={projectUrl} target="_blank" rel="noopener noreferrer">Visit project<span className="sr-only"> (opens in a new tab)</span></a></figcaption>}
+          {projectUrl && <figcaption><a href={projectUrl} target="_blank" rel="noopener noreferrer">{project.linkLabel ?? "Visit project"}<span className="sr-only"> (opens in a new tab)</span></a></figcaption>}
         </figure>}
       </div>
 

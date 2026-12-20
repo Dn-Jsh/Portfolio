@@ -4,10 +4,17 @@ import { RED_CROSS_PROJECT, SUNDAY_SETLIST_PROJECT, type Project } from "@/data/
 // Prefer the owner's published summary and links when they add the same project.
 export function includeRedCrossProject<T extends { id: string; data: Project }>(rows: T[]): (T | { id: string; data: Project })[] {
   const existing = rows.find((row) => row.data.id === RED_CROSS_PROJECT.id || row.data.title.trim().toLowerCase() === RED_CROSS_PROJECT.title.toLowerCase());
-  const featured = existing
-    ? { ...existing, data: { ...existing.data, details: existing.data.details ?? RED_CROSS_PROJECT.details, image: existing.data.image ?? RED_CROSS_PROJECT.image } }
-    : { id: RED_CROSS_PROJECT.id!, data: RED_CROSS_PROJECT };
-  return [featured, ...rows.filter((row) => row !== existing)];
+  if (!existing) return [{ id: RED_CROSS_PROJECT.id!, data: RED_CROSS_PROJECT }, ...rows];
+
+  const { image, link } = existing.data;
+  const data = {
+    ...existing.data,
+    details: existing.data.details ?? RED_CROSS_PROJECT.details,
+    image: !image || image.src === "/projects/red-cross-blood-bank.png" ? RED_CROSS_PROJECT.image : image,
+    link: link && link !== "#" ? link : RED_CROSS_PROJECT.link,
+    linkLabel: RED_CROSS_PROJECT.linkLabel,
+  };
+  return [{ ...existing, data }, ...rows.filter((row) => row !== existing)];
 }
 
 export function includeSundaySetlistProject<T extends { id: string; data: Project }>(rows: T[]): (T | { id: string; data: Project })[] {

@@ -4,6 +4,7 @@ export type Project = {
   description: string;
   tags: string[];
   link: string;
+  linkLabel?: string;
   status: string;
   icon?: "droplet" | "music";
   image?: { src: string; alt: string; width: number; height: number };
@@ -24,13 +25,14 @@ export const RED_CROSS_PROJECT: Project = {
   title: "Red Cross Blood Bank Portal",
   description: "A web platform for the Santa Rosa branch that connects donor screening, donation scheduling, blood requests, donor matching, and inventory management.",
   tags: ["Laravel", "Blade", "Tailwind CSS", "JavaScript", "Supabase", "PostgreSQL"],
-  link: "#",
+  link: "https://redcross-src.com/",
+  linkLabel: "Visit website",
   status: "Web Application",
   image: {
-    src: "/projects/red-cross-blood-bank.png",
-    alt: "Red Cross Blood Bank Portal homepage with donation services and registration",
-    width: 1890,
-    height: 986,
+    src: "/projects/red-cross-blood-station.png",
+    alt: "Red Cross Blood Station homepage showing the Santa Rosa branch and options to register or request blood",
+    width: 1857,
+    height: 1027,
   },
   details: {
     overview: "Built to support blood donation and blood bank operations in one place. Donors can access services online, while staff review requests, record collections, monitor stock, and manage records from a central workspace.",
