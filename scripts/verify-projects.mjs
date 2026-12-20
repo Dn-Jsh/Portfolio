@@ -13,8 +13,14 @@ let checks = 0;
 try {
   await mkdir(".next/projects", { recursive: true });
   const context = await browser.newContext();
-  // Check navigation without depending on the temporary site's availability.
-  await context.route("https://anointed-worship-app.vercel.app/**", (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<title>Sunday Setlist destination check</title>" }));
+  // Check outgoing navigation independently of the external sites' availability.
+  const projects = [
+    { title: "Red Cross Blood Bank Portal", slug: "red-cross", workflow: "Donation workflow", caveat: /qualified personnel retain clinical clearance/, ratio: 1857 / 1027, features: 8, url: "https://redcross-src.com/", caption: "Visit website" },
+    { title: "Sunday Setlist", slug: "sunday-setlist", workflow: "Service preparation", caveat: /full Presenter workspace and Sync Center downloads run in the separate Windows app/, ratio: 1850 / 1024, features: 10, url: "https://anointed-worship-app.vercel.app/", caption: "Visit project" },
+  ];
+  for (const project of projects) {
+    await context.route(project.url, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<title>Project destination check</title>" }));
+  }
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -24,10 +30,7 @@ try {
     for (const viewport of [{ width: 280, height: 653 }, { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1440, height: 900 }]) {
       await page.setViewportSize(viewport);
       for (const route of ["/projects", "/"]) {
-        for (const project of [
-          { title: "Red Cross Blood Bank Portal", slug: "red-cross", workflow: "Donation workflow", caveat: /qualified personnel retain clinical clearance/, ratio: 1890 / 986, features: 8, url: undefined },
-          { title: "Sunday Setlist", slug: "sunday-setlist", workflow: "Service preparation", caveat: /full Presenter workspace and Sync Center downloads run in the separate Windows app/, ratio: 1850 / 1024, features: 10, url: "https://anointed-worship-app.vercel.app/" },
-        ]) {
+        for (const project of projects) {
         await page.goto(new URL(route, baseUrl).href, { waitUntil: "networkidle" });
         assert.equal(await page.getByRole("heading", { name: "Anointed Worship", exact: true }).count(), 0);
         const trigger = page.getByRole("button", { name: `View ${project.title} details`, exact: true });
@@ -57,23 +60,28 @@ try {
         const preview = dialog.locator(".project-preview img");
         await preview.scrollIntoViewIfNeeded();
         await preview.evaluate((element) => element.decode());
-        assert.ok(await preview.evaluate((element) => element.naturalWidth > 0 && element.naturalHeight > 0 && element.alt.length > 0));
-        if (project.url) {
-          const link = dialog.locator(".project-preview > a");
+        const imageRatio = await preview.evaluate((element) => element.naturalWidth / element.naturalHeight);
+        assert.ok(Math.abs(imageRatio - project.ratio) < 0.02, `Unexpected image served for ${project.title}`);
+        assert.ok(await preview.getAttribute("alt"));
+        const imageLink = dialog.locator(".project-preview > a");
+        const caption = dialog.locator(".project-preview figcaption a");
+        assert.equal(await caption.textContent(), `${project.caption} (opens in a new tab)`);
+        assert.match(await imageLink.getAttribute("aria-label"), /opens in a new tab/);
+        for (const link of [imageLink, caption]) {
           assert.equal(await link.getAttribute("href"), project.url);
           assert.equal(await link.getAttribute("target"), "_blank");
           assert.equal(await link.getAttribute("rel"), "noopener noreferrer");
-          assert.match(await link.getAttribute("aria-label"), /opens in a new tab/);
           const popupPromise = page.waitForEvent("popup");
-          await preview.click();
+          await link.click();
           const popup = await popupPromise;
           await popup.waitForURL(project.url);
           await popup.close();
           assert.ok(await dialog.isVisible());
-        } else {
-          assert.ok(await preview.evaluate((element) => !element.closest("a, button, [role=button]") && element.tabIndex === -1));
         }
         const previewBounds = await preview.boundingBox();
+        const captionBounds = await caption.boundingBox();
+        assert.ok(captionBounds.y >= previewBounds.y + previewBounds.height);
+        assert.ok(Math.abs(captionBounds.x + captionBounds.width - previewBounds.x - previewBounds.width) <= 2);
         const heroBounds = await dialog.locator(".project-hero-copy").boundingBox();
         assert.ok(Math.abs(previewBounds.width / previewBounds.height - project.ratio) < 0.02);
         if (viewport.width > 900) {

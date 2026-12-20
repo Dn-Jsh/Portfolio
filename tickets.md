@@ -20,6 +20,29 @@
 | PROJ-007 | Replace Anointed Worship with Sunday Setlist and linked screenshot/details | Codex; Laura review | Done |
 | PROJ-008 | Move Visit project into a small screenshot caption | Codex; Laura review | Done |
 | PROJ-009 | Right-align Visit project beneath the screenshot | Codex; Laura review | Done |
+| PROJ-010 | Update the Red Cross preview and link the image and Visit website caption | Codex; Laura review | Done |
+
+## PROJ-010 — Red Cross website preview, 2026-12-20
+
+Use the supplied 1857 × 1027 screenshot in the Red Cross Blood Bank Portal dialog on the homepage and Projects page. Both the image and the “Visit website” caption directly below it should open https://redcross-src.com/ in a new tab. Preserve keyboard access, the full image, owner overrides, and Sunday Setlist. Check saved placeholders, rendered links, phone and desktop layouts, build, types, lint, and independent review.
+
+Codex owns the project data, local CMS fallback, shared preview, asset, tests, browser checks and ticket. Laura reviews independently. Low risk, standard lane, no dependencies or blockers. Local changes only. Baseline 9f2a202 has unrelated SEO and ticket edits and Windows metadata. The project brief and navigation guide are absent. Both routes share ProjectItem and ProjectDetails.
+
+First candidate passed 5 project tests after 3 expected failures for the missing links, old width and saved placeholder. Laura independently confirmed those results and approved that source. The first production browser check returned a stale optimized 480 × 250 preview from the reused asset URL. Repair 1 uses a new file path, maps the former built-in path for saved rows and checks the decoded image ratio. The added path assertion failed against the first candidate as expected.
+
+Laura approved the final candidate after independently rerunning `node --test tests/projects.test.mjs` (5/5). Verified SHA-256 prefixes for project data 70DE1D5A0B24, CMS merge 0E7A80C731D9, ProjectDetails 76F08EF77302, unit tests 4D7091DEEBB4, browser checks 22853F869756 and the supplied PNG B0D7CBE7E25F. Native Laura requested gpt-6.1-sol medium. Effective settings and usage unavailable.
+
+The global engineering script passed the build. Its unrestricted lint run was stopped after entering third-party Gradio bundles in the ignored Python environment. `npm run lint -- --ignore-pattern "venv/**"` passed. No generic test or typecheck scripts exist. The final `npm run build`, `node node_modules/typescript/bin/tsc --noEmit`, `node --check scripts/verify-projects.mjs`, and `node --test --experimental-test-coverage tests/*.test.mjs` (26/26) passed. The Node report only counts the module loader. Running `node tests/projects.test.mjs` with NODE_V8_COVERAGE measured 17/17 functions and 48/50 executed V8 ranges across the three transpiled modules.
+
+The production preview served the new screenshot on /projects at 1440px and / at 390px. Both links showed keyboard focus. Enter on the desktop caption opened https://redcross-src.com/ in a new tab with a Philippine Red Cross page title. Desktop dark and mobile light screenshots were visually checked. Other site workflows and physical devices were outside scope.
+
+Done locally, 1/1. `node scripts/verify-projects.mjs` passed 32/32 cases in Chromium on both routes with both projects, light/dark mode and 280, 390, 844 and 1440px viewports. Clicks on both links opened the expected new tab. This suite intercepted external navigation separately from the live keyboard check. The image aspect ratio, caption placement, focus return, and dialog behavior passed. Final diff and whitespace checks passed.
+
+Gates 01–12, 14–18, 20–22 and 30–37 passed through the scoped checks and review above. Reused server-rendered links with HTTP(S) filtering, new-tab announcements and noopener noreferrer. No dependency changes. Gates 13, 19 and 23–29 do not apply to a single implementer with no route, bundle, database or authorization changes. One cache repair, no blockers.
+
+### PROJ-010 Git delivery, 2026-12-21
+
+The user authorized pushing a branch and merging it into main. The new `codex/red-cross-website` branch starts at origin/main f26ff03 with the exact tree used in testing. Delivery covers the reviewed changes and this ticket only. The pre-commit project tests passed 5/5. `npm audit` reported 14 existing dependency vulnerabilities, including 2 critical (next and cross-spawn), 2 high and 10 moderate. Package manifests and the lockfile remain unchanged. Verify both remote branch tips and the merged tree after pushing.
 
 ## ABOUT-003 acceptance and scope
 
